@@ -856,7 +856,9 @@ app.include_router(my_router)
 
 ## Reusing Pagination Query Parameters
 
-FastCRUD provides a `PaginatedRequestQuery` Pydantic model that encapsulates all query parameters used for pagination and sorting. This model can be reused in custom endpoints using FastAPI's `Depends()`, making it easy to maintain consistent pagination behavior across your API.
+FastCRUD provides a `PaginatedRequestQuery` Pydantic model for the query parameters used for pagination and sorting. Reuse it in custom endpoints with FastAPI's `Depends()` to share the same parameter names and types.
+
+The dependency does not apply the generated routes' pagination rules. A custom endpoint must choose the pagination mode and apply any defaults itself. For example, a generated route treats `?page=2` as page-based pagination with a default page size of 10. The custom example below requires both `page` and `itemsPerPage` to enter page-based mode.
 
 !!! warning "Import Path Changed in v0.20.0"
     Until version 0.18.x, pagination utilities were imported from `fastcrud.paginated`. Starting from version 0.19.0, this import path was deprecated and was completely removed in version 0.20.0. Please update your imports to use `from fastcrud import PaginatedRequestQuery` instead.
@@ -975,7 +977,7 @@ async def get_filtered_items(
 
 Using `PaginatedRequestQuery` provides several advantages:
 
-- **Consistency**: All endpoints use the same pagination parameter names and behavior
+- **Consistency**: Endpoints use the same pagination parameter names and types
 - **Reusability**: No need to redefine pagination parameters for each custom endpoint
 - **OpenAPI Documentation**: Automatic generation of proper API documentation with field descriptions
 - **Type Safety**: Full Pydantic validation for all query parameters
