@@ -1,4 +1,5 @@
 import pytest
+from sqlalchemy import event
 from fastcrud.crud.fast_crud import FastCRUD
 
 
@@ -50,3 +51,21 @@ async def test_exists_multiple_records_match(async_session, test_model, test_dat
     assert (
         exists is True
     ), "Should return True if multiple records match the filter criteria"
+
+
+@pytest.mark.asyncio
+async def test_exists_does_not_load_matching_model(
+    async_session, test_model, test_data
+):
+    async_session.add(test_model(**test_data[0]))
+    await async_session.commit()
+    async_session.expunge_all()
+
+    loaded = []
+
+    @event.listens_for(async_session.sync_session, "loaded_as_persistent")
+    def record_load(session, instance):
+        loaded.append(instance)
+
+    assert await FastCRUD(test_model).exists(async_session, id=test_data[0]["id"])
+    assert loaded == []
