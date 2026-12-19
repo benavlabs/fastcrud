@@ -1529,7 +1529,12 @@ class FastCRUD(
         """
         refuse_hidden_input(self.policy, self.model, filters=kwargs, where=where)
         filters = self._filter_processor.parse_filters(where=where, **kwargs)
-        stmt = select(self.model).filter(*filters, *self._reach("read")).limit(1)
+        stmt = (
+            select(1)
+            .select_from(self.model)
+            .filter(*filters, *self._reach("read"))
+            .limit(1)
+        )
         refuse_a_cartesian_product(stmt)
 
         result = await db.execute(stmt)
